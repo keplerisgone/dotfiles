@@ -1,0 +1,131 @@
+#!/usr/bin/env sh
+set -eu
+
+repo_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+dry_run=0
+link_dotfiles=1
+
+usage() {
+  cat <<'EOF'
+Usage: scripts/bootstrap-packages.sh [--dry-run] [--no-link]
+
+Install the packages needed for this dotfiles environment on Debian or macOS.
+
+Options:
+  --dry-run  Print commands without running them.
+  --no-link  Install packages only; do not run ./install.sh.
+EOF
+}
+
+run() {
+  if [ "$dry_run" -eq 1 ]; then
+    printf '+'
+    for arg in "$@"; do
+      printf ' %s' "$arg"
+    done
+    printf '\n'
+  else
+    "$@"
+  fi
+}
+
+read_packages() {
+  sed '/^[[:space:]]*$/d; /^[[:space:]]*#/d' "$1"
+}
+
+require_command() {
+  if ! command -v "$1" >/dev/null 2>&1; then
+    printf 'Missing required command: %s\n' "$1" >&2
+    exit 1
+  fi
+}
+
+install_debian() {
+  package_file="$repo_dir/packages/debian-apt-packages.txt"
+  require_command sudo
+  require_command apt-get
+
+  run sudo apt-get update
+  packages=$(read_packages "$package_file")
+  # shellcheck disable=SC2086
+  run sudo apt-get install -y $packages
+}
+
+ensure_homebrew() {
+  if command -v brew >/dev/null 2>&1; then
+    return
+  fi
+
+  if [ "$dry_run" -eq 1 ]; then
+    printf '+ install Homebrew from https://brew.sh\n'
+    return
+  fi
+
+  require_command curl
+  require_command sh
+  NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+  if [ -x /opt/homebrew/bin/brew ]; then
+    eval "$(/opt/homebrew/bin/brew shellenv)"
+  elif [ -x /usr/local/bin/brew ]; then
+    eval "$(/usr/local/bin/brew shellenv)"
+  fi
+}
+
+install_macos() {
+  package_file="$repo_dir/packages/macos-brew-formulas.txt"
+
+  if ! xcode-select -p >/dev/null 2>&1; then
+    run xcode-select --install
+  fi
+
+  ensure_homebrew
+  require_command brew
+
+  run brew update
+  packages=$(read_packages "$package_file")
+  # shellcheck disable=SC2086
+  run brew install $packages
+}
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --dry-run)
+      dry_run=1
+      ;;
+    --no-link)
+      link_dotfiles=0
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      usage >&2
+      exit 1
+      ;;
+  esac
+  shift
+done
+
+case "$(uname -s)" in
+  Linux)
+    if [ -r /etc/debian_version ]; then
+      install_debian
+    else
+      printf 'Unsupported Linux distribution. This script currently supports Debian-family systems only.\n' >&2
+      exit 1
+    fi
+    ;;
+  Darwin)
+    install_macos
+    ;;
+  *)
+    printf 'Unsupported operating system: %s\n' "$(uname -s)" >&2
+    exit 1
+    ;;
+esac
+
+if [ "$link_dotfiles" -eq 1 ]; then
+  run "$repo_dir/install.sh"
+fi

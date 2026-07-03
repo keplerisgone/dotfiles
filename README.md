@@ -7,8 +7,28 @@ Personal Neovim and tmux settings.
 - `nvim/`: Neovim config for `~/.config/nvim`
 - `tmux/.tmux.conf`: tmux config for `~/.tmux.conf`
 - `install.sh`: creates symlinks into the home directory
+- `scripts/bootstrap-packages.sh`: installs Debian or macOS packages, then runs `install.sh`
+- `packages/`: Debian inventory and install manifests
 
-## Install
+## New Machine Bootstrap
+
+```sh
+scripts/bootstrap-packages.sh
+```
+
+Preview without installing:
+
+```sh
+scripts/bootstrap-packages.sh --dry-run
+```
+
+Install packages only:
+
+```sh
+scripts/bootstrap-packages.sh --no-link
+```
+
+## Link Existing Install
 
 ```sh
 ./install.sh
