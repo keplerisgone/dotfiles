@@ -26,5 +26,3 @@ wget
 xclip
 zip
 zsh
-zsh-autosuggestions
-zsh-syntax-highlighting

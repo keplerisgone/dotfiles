@@ -60,28 +60,73 @@ install_ubuntu() {
   install_apt "$repo_dir/packages/ubuntu-apt-packages.txt"
 }
 
-enable_rocky_extra_repos() {
+install_dnf() {
+  package_file=$1
+
+  packages=$(read_packages "$package_file")
+  # shellcheck disable=SC2086
+  run sudo dnf install -y $packages
+}
+
+install_available_dnf() {
+  package_file=$1
+  available_packages=
+  missing_packages=
+
   if [ "$dry_run" -eq 1 ]; then
-    printf '+ sudo dnf install -y epel-release dnf-plugins-core\n'
-    printf '+ sudo dnf config-manager --set-enabled crb || sudo dnf config-manager --set-enabled powertools || true\n'
+    packages=$(read_packages "$package_file")
+    # shellcheck disable=SC2086
+    run sudo dnf install -y $packages
     return
   fi
 
-  sudo dnf install -y epel-release dnf-plugins-core
-  sudo dnf config-manager --set-enabled crb || sudo dnf config-manager --set-enabled powertools || true
+  for package in $(read_packages "$package_file"); do
+    if rpm -q "$package" >/dev/null 2>&1 || dnf -q list --available "$package" >/dev/null 2>&1; then
+      available_packages="${available_packages}${available_packages:+ }$package"
+    else
+      missing_packages="${missing_packages}${missing_packages:+ }$package"
+    fi
+  done
+
+  if [ -n "$available_packages" ]; then
+    # shellcheck disable=SC2086
+    run sudo dnf install -y $available_packages
+  fi
+
+  if [ -n "$missing_packages" ]; then
+    printf 'Skipping unavailable Rocky Linux packages: %s\n' "$missing_packages" >&2
+  fi
+}
+
+enable_rocky_extra_repos() {
+  if [ "$dry_run" -eq 1 ]; then
+    printf '+ sudo dnf install -y dnf-plugins-core\n'
+    printf '+ sudo crb enable || sudo dnf config-manager --set-enabled crb || sudo dnf config-manager --set-enabled powertools || true\n'
+    printf '+ sudo dnf install -y epel-release\n'
+    return
+  fi
+
+  sudo dnf install -y dnf-plugins-core
+  if command -v crb >/dev/null 2>&1; then
+    sudo crb enable || sudo dnf config-manager --set-enabled crb || sudo dnf config-manager --set-enabled powertools || true
+  else
+    sudo dnf config-manager --set-enabled crb || sudo dnf config-manager --set-enabled powertools || true
+  fi
+  sudo dnf install -y epel-release
 }
 
 install_rocky() {
   package_file="$repo_dir/packages/rocky-dnf-packages.txt"
+  optional_package_file="$repo_dir/packages/rocky-optional-dnf-packages.txt"
 
   require_command sudo
   require_command dnf
+  require_command rpm
 
   enable_rocky_extra_repos
   run sudo dnf makecache
-  packages=$(read_packages "$package_file")
-  # shellcheck disable=SC2086
-  run sudo dnf install -y $packages
+  install_dnf "$package_file"
+  install_available_dnf "$optional_package_file"
 }
 
 ensure_homebrew() {
