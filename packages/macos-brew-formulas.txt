@@ -19,3 +19,6 @@ vim
 wget
 zip
 zsh
+powerlevel10k
+zsh-autosuggestions
+zsh-syntax-highlighting

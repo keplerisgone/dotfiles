@@ -327,7 +327,7 @@ local function gh(repo) return 'https://github.com/' .. repo end
 
 vim.g.vimwiki_list = {
   {
-    path = '~/kepp-wiki/',
+    path = '~/wiki/',
     syntax = 'markdown',
     ext = 'md',
     diary_rel_path = 'diary/',

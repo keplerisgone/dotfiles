@@ -9,7 +9,7 @@ usage() {
   cat <<'EOF'
 Usage: scripts/bootstrap-packages.sh [--dry-run] [--no-link]
 
-Install the packages needed for this dotfiles environment on Debian or macOS.
+Install the packages needed for this dotfiles environment on Debian, Ubuntu, Rocky Linux, or macOS.
 
 Options:
   --dry-run  Print commands without running them.
@@ -40,8 +40,9 @@ require_command() {
   fi
 }
 
-install_debian() {
-  package_file="$repo_dir/packages/debian-apt-packages.txt"
+install_apt() {
+  package_file=$1
+
   require_command sudo
   require_command apt-get
 
@@ -49,6 +50,38 @@ install_debian() {
   packages=$(read_packages "$package_file")
   # shellcheck disable=SC2086
   run sudo apt-get install -y $packages
+}
+
+install_debian() {
+  install_apt "$repo_dir/packages/debian-apt-packages.txt"
+}
+
+install_ubuntu() {
+  install_apt "$repo_dir/packages/ubuntu-apt-packages.txt"
+}
+
+enable_rocky_extra_repos() {
+  if [ "$dry_run" -eq 1 ]; then
+    printf '+ sudo dnf install -y epel-release dnf-plugins-core\n'
+    printf '+ sudo dnf config-manager --set-enabled crb || sudo dnf config-manager --set-enabled powertools || true\n'
+    return
+  fi
+
+  sudo dnf install -y epel-release dnf-plugins-core
+  sudo dnf config-manager --set-enabled crb || sudo dnf config-manager --set-enabled powertools || true
+}
+
+install_rocky() {
+  package_file="$repo_dir/packages/rocky-dnf-packages.txt"
+
+  require_command sudo
+  require_command dnf
+
+  enable_rocky_extra_repos
+  run sudo dnf makecache
+  packages=$(read_packages "$package_file")
+  # shellcheck disable=SC2086
+  run sudo dnf install -y $packages
 }
 
 ensure_homebrew() {
@@ -88,6 +121,14 @@ install_macos() {
   run brew install $packages
 }
 
+linux_id() {
+  if [ -r /etc/os-release ]; then
+    # shellcheck disable=SC1091
+    . /etc/os-release
+    printf '%s\n' "${ID:-}"
+  fi
+}
+
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --dry-run)
@@ -110,12 +151,25 @@ done
 
 case "$(uname -s)" in
   Linux)
-    if [ -r /etc/debian_version ]; then
-      install_debian
-    else
-      printf 'Unsupported Linux distribution. This script currently supports Debian-family systems only.\n' >&2
-      exit 1
-    fi
+    case "$(linux_id)" in
+      debian)
+        install_debian
+        ;;
+      ubuntu)
+        install_ubuntu
+        ;;
+      rocky)
+        install_rocky
+        ;;
+      *)
+        if [ -r /etc/debian_version ]; then
+          install_debian
+        else
+          printf 'Unsupported Linux distribution. This script currently supports Debian, Ubuntu, and Rocky Linux.\n' >&2
+          exit 1
+        fi
+        ;;
+    esac
     ;;
   Darwin)
     install_macos
