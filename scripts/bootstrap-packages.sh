@@ -4,16 +4,20 @@ set -eu
 repo_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 dry_run=0
 link_dotfiles=1
+setup_zsh=1
+change_shell=1
 
 usage() {
   cat <<'EOF'
-Usage: scripts/bootstrap-packages.sh [--dry-run] [--no-link]
+Usage: scripts/bootstrap-packages.sh [--dry-run] [--no-link] [--no-zsh] [--no-chsh]
 
 Install the packages needed for this dotfiles environment on Debian, Ubuntu, Rocky Linux, or macOS.
 
 Options:
   --dry-run  Print commands without running them.
-  --no-link  Install packages only; do not run ./install.sh.
+  --no-link  Do not run ./install.sh after package and zsh setup.
+  --no-zsh   Skip oh-my-zsh, Powerlevel10k, and login shell setup.
+  --no-chsh  Install zsh tooling, but do not change the login shell.
 EOF
 }
 
@@ -37,6 +41,84 @@ require_command() {
   if ! command -v "$1" >/dev/null 2>&1; then
     printf 'Missing required command: %s\n' "$1" >&2
     exit 1
+  fi
+}
+
+clone_or_update_repo() {
+  repo_url=$1
+  target_dir=$2
+
+  require_command git
+
+  if [ -d "$target_dir/.git" ]; then
+    run git -C "$target_dir" pull --ff-only
+  elif [ -e "$target_dir" ]; then
+    printf 'Skipping %s because it already exists and is not a git checkout.\n' "$target_dir" >&2
+  else
+    run git clone --depth=1 "$repo_url" "$target_dir"
+  fi
+}
+
+install_oh_my_zsh() {
+  clone_or_update_repo https://github.com/ohmyzsh/ohmyzsh.git "${ZSH:-$HOME/.oh-my-zsh}"
+}
+
+install_powerlevel10k() {
+  zsh_dir=${ZSH:-$HOME/.oh-my-zsh}
+  zsh_custom_dir=${ZSH_CUSTOM:-$zsh_dir/custom}
+  theme_dir="$zsh_custom_dir/themes/powerlevel10k"
+
+  run mkdir -p "$zsh_custom_dir/themes"
+  clone_or_update_repo https://github.com/romkatv/powerlevel10k.git "$theme_dir"
+}
+
+zsh_path() {
+  if command -v zsh >/dev/null 2>&1; then
+    command -v zsh
+  elif [ -x /bin/zsh ]; then
+    printf '%s\n' /bin/zsh
+  elif [ -x /usr/bin/zsh ]; then
+    printf '%s\n' /usr/bin/zsh
+  elif [ -x /opt/homebrew/bin/zsh ]; then
+    printf '%s\n' /opt/homebrew/bin/zsh
+  elif [ -x /usr/local/bin/zsh ]; then
+    printf '%s\n' /usr/local/bin/zsh
+  else
+    printf 'Could not find zsh after package installation.\n' >&2
+    exit 1
+  fi
+}
+
+ensure_zsh_is_allowed_shell() {
+  shell_path=$1
+
+  if [ -r /etc/shells ] && grep -qx "$shell_path" /etc/shells; then
+    return
+  fi
+
+  require_command sudo
+  run sudo sh -c "printf '%s\n' '$shell_path' >> /etc/shells"
+}
+
+change_login_shell() {
+  shell_path=$(zsh_path)
+
+  if [ "${SHELL:-}" = "$shell_path" ]; then
+    printf 'Login shell is already %s\n' "$shell_path"
+    return
+  fi
+
+  require_command chsh
+  ensure_zsh_is_allowed_shell "$shell_path"
+  run chsh -s "$shell_path"
+}
+
+setup_zsh_environment() {
+  install_oh_my_zsh
+  install_powerlevel10k
+
+  if [ "$change_shell" -eq 1 ]; then
+    change_login_shell
   fi
 }
 
@@ -182,6 +264,13 @@ while [ "$#" -gt 0 ]; do
     --no-link)
       link_dotfiles=0
       ;;
+    --no-zsh)
+      setup_zsh=0
+      change_shell=0
+      ;;
+    --no-chsh)
+      change_shell=0
+      ;;
     -h|--help)
       usage
       exit 0
@@ -224,6 +313,10 @@ case "$(uname -s)" in
     exit 1
     ;;
 esac
+
+if [ "$setup_zsh" -eq 1 ]; then
+  setup_zsh_environment
+fi
 
 if [ "$link_dotfiles" -eq 1 ]; then
   run "$repo_dir/install.sh"

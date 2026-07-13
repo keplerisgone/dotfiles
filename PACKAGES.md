@@ -12,7 +12,7 @@ These files describe the package state used to bootstrap this dotfiles setup.
 
 The bootstrap script intentionally does not install every package from the full Debian inventory. That list contains kernel, bootloader, base-system, and Debian-specific packages that should not be mirrored onto macOS, Ubuntu, Rocky Linux, or every Debian machine.
 
-The zsh package lists install package-managed helpers such as autosuggestions, syntax highlighting, and Powerlevel10k where available. On Rocky Linux, zsh plugin packages are installed only when the enabled Rocky/EPEL repositories provide them. These package-managed plugins are not oh-my-zsh plugin entries by themselves; they still need to be sourced from `.zshrc` if you want them active. This bootstrap does not install oh-my-zsh, change the login shell, or write `.zshrc`/theme configuration.
+The zsh package lists install zsh and package-managed helpers such as autosuggestions and syntax highlighting where available. On macOS, Powerlevel10k is also installed through Homebrew. The bootstrap script also clones oh-my-zsh and Powerlevel10k into the user's home directory, changes the login shell to zsh, and links `zsh/.zshrc` into `~/.zshrc`. Use `--no-zsh` to skip the framework and shell setup, or `--no-chsh` to keep the current login shell.
 
 Run:
 

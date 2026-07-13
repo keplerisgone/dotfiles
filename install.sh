@@ -23,5 +23,6 @@ link_path() {
 
 link_path "$repo_dir/nvim" "$HOME/.config/nvim"
 link_path "$repo_dir/tmux/.tmux.conf" "$HOME/.tmux.conf"
+link_path "$repo_dir/zsh/.zshrc" "$HOME/.zshrc"
 
 printf 'dotfiles installed from %s\n' "$repo_dir"
