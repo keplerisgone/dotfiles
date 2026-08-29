@@ -72,6 +72,26 @@ install_powerlevel10k() {
   clone_or_update_repo https://github.com/romkatv/powerlevel10k.git "$theme_dir"
 }
 
+install_deja() {
+  if command -v deja >/dev/null 2>&1; then
+    return
+  fi
+
+  require_command curl
+
+  if [ "$dry_run" -eq 1 ]; then
+    printf '+ install deja from https://github.com/Giammarco-Ferranti/deja\n'
+    return
+  fi
+
+  deja_installer_dir=$(mktemp -d)
+  deja_installer="$deja_installer_dir/install.sh"
+  curl -fsSL https://raw.githubusercontent.com/Giammarco-Ferranti/deja/main/install.sh -o "$deja_installer"
+  # Avoid modifying ~/.zshrc; this repository owns the integration block.
+  env SHELL=/bin/sh sh "$deja_installer"
+  rm -rf "$deja_installer_dir"
+}
+
 zsh_path() {
   if command -v zsh >/dev/null 2>&1; then
     command -v zsh
@@ -116,6 +136,7 @@ change_login_shell() {
 setup_zsh_environment() {
   install_oh_my_zsh
   install_powerlevel10k
+  install_deja
 
   if [ "$change_shell" -eq 1 ]; then
     change_login_shell

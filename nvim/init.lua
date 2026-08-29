@@ -872,7 +872,7 @@ do
     },
 
     sources = {
-      default = { 'lsp', 'path' },
+      default = { 'lsp', 'path', 'snippets' },
     },
 
     snippets = { preset = 'luasnip' },

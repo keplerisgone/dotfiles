@@ -12,7 +12,7 @@ These files describe the package state used to bootstrap this dotfiles setup.
 
 The bootstrap script intentionally does not install every package from the full Debian inventory. That list contains kernel, bootloader, base-system, and Debian-specific packages that should not be mirrored onto macOS, Ubuntu, Rocky Linux, or every Debian machine.
 
-The zsh package lists install zsh and package-managed helpers such as autosuggestions and syntax highlighting where available. On macOS, Powerlevel10k is also installed through Homebrew. The bootstrap script also clones oh-my-zsh and Powerlevel10k into the user's home directory, changes the login shell to zsh, and links `zsh/.zshrc` into `~/.zshrc`. Use `--no-zsh` to skip the framework and shell setup, or `--no-chsh` to keep the current login shell.
+The zsh package lists install zsh and syntax highlighting. Deja provides autosuggestions: Homebrew installs it on macOS, while the bootstrap script installs its release binary on Linux. The bootstrap script also clones oh-my-zsh and Powerlevel10k into the user's home directory, changes the login shell to zsh, and links `zsh/.zshrc` into `~/.zshrc`. Use `--no-zsh` to skip the framework and shell setup, or `--no-chsh` to keep the current login shell.
 
 Run:
 

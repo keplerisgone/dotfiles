@@ -20,5 +20,5 @@ wget
 zip
 zsh
 powerlevel10k
-zsh-autosuggestions
+Giammarco-Ferranti/deja/deja
 zsh-syntax-highlighting
