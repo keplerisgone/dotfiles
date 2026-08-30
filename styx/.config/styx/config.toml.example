@@ -1,0 +1,7 @@
+# Copy to ~/.config/styx/config.toml and fill in machine-local values.
+[sender]
+receiver_host = "REPLACE_ME"
+receiver_port = 4242
+monitor = "REPLACE_ME"
+edge = "left"
+keyboard_device = "/dev/input/by-id/REPLACE_ME"

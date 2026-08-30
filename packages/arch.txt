@@ -1,0 +1,14 @@
+# Omarchy already supplies many of these. Install only missing packages.
+bash
+bat
+fd
+fcitx5
+fcitx5-configtool
+fcitx5-hangul
+fzf
+git
+ghostty
+neovim
+ripgrep
+stow
+tmux

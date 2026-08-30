@@ -1,0 +1,37 @@
+# Secrets and credentials
+*.pem
+*.key
+*.p12
+*.pfx
+*.token
+*credentials*
+*secrets*
+.env
+.env.*
+!.env.example
+
+# Runtime data
+*.log
+*.history
+*.cache
+*.pid
+*.sock
+**/cache/
+**/state/
+**/logs/
+**/history/
+
+# Machine-local configuration
+**/*.local
+**/*.local.*
+**/local.inc
+hypr/.config/hypr/local.lua
+styx/.config/styx/config.toml
+
+# Generated files
+fcitx5/.config/fcitx5/conf/cached_layouts
+nvim/.config/nvim/lua/plugins/theme.lua
+
+# Nested repositories and OS metadata
+**/.git/
+.DS_Store
