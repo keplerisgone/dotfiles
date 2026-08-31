@@ -166,7 +166,7 @@ stow --verbose=2 --no-folding --target="$HOME" \
 bash -n "$HOME/.bashrc" "$HOME/.config/bash/"*.sh
 git config --global --list --show-origin
 nvim --headless -i NONE '+qa'
-tmux -L dotfiles-check -f "$HOME/.tmux.conf" new-session -d
+tmux -L dotfiles-check -f "$HOME/.config/tmux/tmux.conf" new-session -d
 tmux -L dotfiles-check kill-server
 hyprctl reload
 hyprctl configerrors
