@@ -7,6 +7,16 @@ if [[ $- == *i* ]] && [[ -n "${OMARCHY_PATH:-}" ]] && [[ -r "$OMARCHY_PATH/defau
   source "$OMARCHY_PATH/default/bash/rc"
 fi
 
+if [[ $- == *i* ]]; then
+  if [[ -r /usr/share/bash-completion/bash_completion ]]; then
+    source /usr/share/bash-completion/bash_completion
+  fi
+
+  if command -v fzf >/dev/null 2>&1; then
+    eval "$(fzf --bash)"
+  fi
+fi
+
 alias sc='systemctl'
 alias scu='systemctl --user'
 

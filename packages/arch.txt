@@ -1,5 +1,6 @@
 # Omarchy already supplies many of these. Install only missing packages.
 bash
+bash-completion
 bat
 fd
 fcitx5
