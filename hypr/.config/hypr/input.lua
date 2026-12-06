@@ -3,14 +3,14 @@
 
 -- Keyboard layout and options.
 -- See https://wiki.hypr.land/Configuring/Basics/Variables/#input
-hl.config({
-  input = {
-    -- Use multiple keyboard layouts and switch between them with Left Alt + Right Alt.
-    kb_layout = "us,dk,eu",
-    kb_options = "compose:caps,shift:both_capslock_cancel",
+-- hl.config({
+--   input = {
+--     -- Use multiple keyboard layouts and switch between them with Left Alt + Right Alt.
+--     kb_layout = "us,dk,eu",
+--     kb_options = "compose:caps,shift:both_capslock_cancel,grp:alts_toggle",
 --
 --     -- Use a specific keyboard variant if needed (e.g. intl for international keyboards).
-    kb_variant = "colemak",
+--     kb_variant = "intl",
 --
 --     -- Change speed of keyboard repeat.
 --     repeat_rate = 40,
@@ -41,8 +41,8 @@ hl.config({
 --       -- Left-click-and-drag with three fingers.
 --       drag_3fg = 1,
 --     },
-  },
- })
+--   },
+-- })
 
 -- App-specific touchpad scroll speeds.
 -- o.window("(Alacritty|kitty|foot)", { scroll_touchpad = 1.5 })
@@ -55,3 +55,4 @@ hl.config({
 -- Enable touchpad gestures for moving focus (helpful on scrolling layout).
 -- hl.gesture({ fingers = 3, direction = "left", action = function() hl.dispatch(hl.dsp.focus({ direction = "l" })) end })
 -- hl.gesture({ fingers = 3, direction = "right", action = function() hl.dispatch(hl.dsp.focus({ direction = "r" })) end })
+hl.config({input = {kb_layout = "us", kb_variant = "colemak", kb_options = "korean:ralt_hangul,caps:super"}})

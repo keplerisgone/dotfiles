@@ -10,7 +10,7 @@ DefaultIM=hangul
 # Name
 Name=keyboard-us-colemak
 # Layout
-Layout=
+# Layout=
 
 [Groups/0/Items/1]
 # Name

@@ -1,6 +1,5 @@
 # Font
-font-family = "GohuFont 14 Nerd Font"
-font-family = "Galmuri11"
+font-family = "GohuFont 14 Nerd Font Mono"
 font-style = Regular
 font-size = 9
 
@@ -31,5 +30,4 @@ mouse-scroll-multiplier = 0.95
 
 # Only one of these files exists on a given OS. The ? makes it optional.
 config-file = ?"~/.config/ghostty/linux.conf"
-config-file = ?"~/.config/ghostty/macos.conf"
 config-file = ?"~/.config/ghostty/local.conf"

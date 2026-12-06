@@ -1,7 +1,6 @@
 # See https://git-scm.com/docs/git-config
 
 [include]
-	path = ~/.config/git/macos.inc
 	path = ~/.config/git/local.inc
 
 [alias]

@@ -22,9 +22,6 @@ require("hypr.bindings")
 require("hypr.looknfeel")
 require("hypr.autostart")
 
--- Optional machine-local settings, intentionally not tracked.
-pcall(require, "hypr.local")
-
 -- Toggle config flags dynamically.
 require("default.hypr.toggles")
 

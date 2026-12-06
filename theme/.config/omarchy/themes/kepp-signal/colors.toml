@@ -1,0 +1,26 @@
+accent = "#e31b23"
+cursor = "#ff2029"
+
+foreground = "#d8d8d8"
+background = "#08090a"
+
+selection_foreground = "#08090a"
+selection_background = "#c5161d"
+
+color0 = "#08090a"
+color1 = "#c5161d"
+color2 = "#707070"
+color3 = "#8f3535"
+color4 = "#555b61"
+color5 = "#9e252b"
+color6 = "#73797d"
+color7 = "#c8c8c8"
+
+bright_color0 = "#34383b"
+bright_color1 = "#ff2029"
+bright_color2 = "#929292"
+bright_color3 = "#b94a4a"
+bright_color4 = "#777f86"
+bright_color5 = "#d33239"
+bright_color6 = "#9ca2a6"
+bright_color7 = "#eeeeee"

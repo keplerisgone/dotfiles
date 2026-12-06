@@ -32,6 +32,5 @@ styx/.config/styx/config.toml
 fcitx5/.config/fcitx5/conf/cached_layouts
 nvim/.config/nvim/lua/plugins/theme.lua
 
-# Nested repositories and OS metadata
+# Nested repositories
 **/.git/
-.DS_Store

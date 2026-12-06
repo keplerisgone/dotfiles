@@ -1,4 +1,4 @@
-# Shared Bash entrypoint for Linux and macOS.
+# Bash entrypoint for Omarchy.
 source "$HOME/.config/bash/common.sh"
 
 # ble.sh must be loaded before completion and key-binding integrations, then
@@ -15,17 +15,7 @@ if [[ $- == *i* ]]; then
   unset _blesh
 fi
 
-# bash completion
-[[ -r "$(brew --prefix)/etc/profile.d/bash_completion.sh" ]] && \
-    source "$(brew --prefix)/etc/profile.d/bash_completion.sh"
-
-# ble.sh
-[[ $- == *i* ]] && source "$(brew --prefix)/share/blesh/ble.sh"
-
-case "$(uname -s)" in
-  Linux)  source "$HOME/.config/bash/linux.sh" ;;
-  Darwin) source "$HOME/.config/bash/macos.sh" ;;
-esac
+source "$HOME/.config/bash/linux.sh"
 
 [[ -r "$HOME/.config/bash/local.sh" ]] && source "$HOME/.config/bash/local.sh"
 
@@ -36,5 +26,6 @@ source "$HOME/.config/bash/functions.sh"
 
 [[ ${BLE_VERSION-} ]] && ble-attach
 
-source -- ~/.local/share/blesh/ble.sh
-eval "$(starship init bash)"
+if command -v starship >/dev/null 2>&1; then
+  eval "$(starship init bash)"
+fi
