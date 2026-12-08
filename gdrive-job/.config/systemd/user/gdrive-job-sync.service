@@ -1,11 +1,11 @@
 [Unit]
 Description=Bidirectional sync of the Google Drive job folder
-ConditionPathIsDirectory=%h/GoogleDrive/job
+ConditionPathIsDirectory=%h/Documents/job
 ConditionPathExists=%h/.config/rclone/rclone.conf
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/rclone bisync %h/GoogleDrive/job gdrive:job \
+ExecStart=/usr/bin/rclone bisync %h/Documents/job gdrive:job \
     --config %h/.config/rclone/rclone.conf \
     --workdir %h/.cache/rclone/bisync \
     --disable ListR --checkers 16 --drive-pacer-min-sleep 20ms \

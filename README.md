@@ -72,7 +72,7 @@ Lock as Super. The display scale is detected automatically.
 ## Google Drive job sync
 
 The `gdrive-job` Stow package installs a user service and timer for
-`~/GoogleDrive/job` and `gdrive:job`. The timer waits ten minutes after a run
+`~/Documents/job` and `gdrive:job`. The timer waits ten minutes after a run
 ends before starting another. Set up each machine with the same Google account.
 
 On a machine with the old whole-Drive timer, disable it first.
@@ -89,7 +89,7 @@ verify that it points at the account containing the existing `job` folder.
 stow --no-folding --target="$HOME" gdrive-job
 rclone config
 rclone lsf gdrive:job --max-depth 1
-mkdir -p "$HOME/GoogleDrive/job"
+mkdir -p "$HOME/Documents/job"
 systemctl --user daemon-reload
 ```
 
@@ -99,7 +99,7 @@ files that differ and copies files found on either side. On a new device,
 start with an empty local `job` directory to pull the existing Drive files.
 
 ```bash
-rclone bisync "$HOME/GoogleDrive/job" gdrive:job \
+rclone bisync "$HOME/Documents/job" gdrive:job \
   --config "$HOME/.config/rclone/rclone.conf" \
   --workdir "$HOME/.cache/rclone/bisync" \
   --disable ListR --checkers 16 --drive-pacer-min-sleep 20ms \
