@@ -7,7 +7,7 @@ if ! command -v stow >/dev/null; then
   exit 1
 fi
 
-packages=(bash bash-linux git nvim tmux hypr omarchy fcitx5 styx terminal ghostty starship)
+packages=(bash bash-linux git nvim tmux hypr omarchy fcitx5 styx terminal ghostty starship gdrive-job)
 theme_path=.config/omarchy/themes/kepp-signal
 
 echo 'This links the Omarchy settings and moves conflicting files to a backup in your home directory.'

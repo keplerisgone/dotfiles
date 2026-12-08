@@ -25,7 +25,7 @@ sudo pacman -S --needed stow
 git clone https://github.com/keplerisgone/dotfiles.git "$HOME/dotfiles"
 cd "$HOME/dotfiles"
 
-packages=(bash bash-linux git nvim tmux hypr omarchy fcitx5 styx terminal ghostty starship)
+packages=(bash bash-linux git nvim tmux hypr omarchy fcitx5 styx terminal ghostty starship gdrive-job)
 stow --simulate --verbose=2 --no-folding --target="$HOME" "${packages[@]}"
 ```
 
@@ -68,6 +68,55 @@ Lock as Super. The display scale is detected automatically.
 - The Zed theme and font hooks use `omazed` when installed.
 - If you use Styx, copy `~/.config/styx/config.toml.example` to
   `~/.config/styx/config.toml` and set the host, monitor, and input device.
+
+## Google Drive job sync
+
+The `gdrive-job` Stow package installs a user service and timer for
+`~/GoogleDrive/job` and `gdrive:job`. The timer waits ten minutes after a run
+ends before starting another. Set up each machine with the same Google account.
+
+On a machine with the old whole-Drive timer, disable it first.
+
+```bash
+systemctl --user disable --now gdrive-sync.timer
+systemctl --user stop gdrive-sync.service
+```
+
+Install `rclone` if needed. Configure the `gdrive` remote on the device and
+verify that it points at the account containing the existing `job` folder.
+
+```bash
+stow --no-folding --target="$HOME" gdrive-job
+rclone config
+rclone lsf gdrive:job --max-depth 1
+mkdir -p "$HOME/GoogleDrive/job"
+systemctl --user daemon-reload
+```
+
+If this device has no previous successful `job` bisync, initialize it once
+before enabling the timer. The initial merge prefers the newer version of
+files that differ and copies files found on either side. On a new device,
+start with an empty local `job` directory to pull the existing Drive files.
+
+```bash
+rclone bisync "$HOME/GoogleDrive/job" gdrive:job \
+  --config "$HOME/.config/rclone/rclone.conf" \
+  --workdir "$HOME/.cache/rclone/bisync" \
+  --disable ListR --checkers 16 --drive-pacer-min-sleep 20ms \
+  --create-empty-src-dirs --drive-use-trash=true \
+  --resilient --recover --log-level INFO --stats 1m --resync-mode newer
+```
+
+Once initialized, enable the scheduled sync.
+
+```bash
+systemctl --user enable --now gdrive-job-sync.timer
+journalctl --user -u gdrive-job-sync.service -n 30
+```
+
+Keep the OAuth configuration and bisync history on each device. They are
+stored under `~/.config/rclone` and `~/.cache/rclone/bisync` respectively.
+Allow a sync to finish before editing the same file on a different device.
 
 ## Edit and update
 

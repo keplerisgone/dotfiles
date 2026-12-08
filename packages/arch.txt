@@ -11,5 +11,6 @@ git
 ghostty
 neovim
 ripgrep
+rclone
 stow
 tmux
